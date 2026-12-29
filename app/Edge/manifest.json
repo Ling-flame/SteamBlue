@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "SteamBlue  ·  复用 Edge 登录",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuQ/02mG5WhjPi9yjGO4iwzwbm4ALkPwHbV3gj0qGUtcV5gmyyNJaQD6xrrRdUPc8VUtJnkBUrUThd2lyrf8mI13mMbWvhg1kvxYNso8vvTn/qPoVWwh60rg3oqnzDWwddzTuy92fppMQy5h9dyl2b/pB3u/AyQ943qsRZQ/SJ4v4vEfCBaZ86imBCvgs5j1ZhFAEyqEIz7mKhZ85LxjyMitfsa37DTSeeGsMWZuOx6Z4lBsNciKlHaBt9ZU+vVz4BUDPtrMuntWc61fFBmxwIEEIMYBXSA7yT0WKHRVxXdvY1w5nku6LNhXJSvwLw3OP+03Z1i4hUIdtaWKpxHaD+wIDAQAB",
+  "description": "点击扩展图标启动 SteamBlue 托盘，使用当前浏览器的 Steam 社区登录状态。",
+  "permissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://steamcommunity.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "启动 SteamBlue 托盘"
+  }
+}

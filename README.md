@@ -1,5 +1,7 @@
 # SteamBlue
 
+**简体中文** · [English](#english)
+
 想让 Steam 好友看到你**在线**，又不想显示正在玩哪款游戏？在 Windows 托盘点一下 SteamBlue 就能隐藏游戏状态，再点一下恢复原来的设置。你仍然可以和好友聊天。
 
 **[下载 Windows x64 免安装版](https://github.com/Ling-flame/SteamBlue/releases/latest/download/SteamBlue-Windows-x64.zip)**　·　[所有版本和校验文件](https://github.com/Ling-flame/SteamBlue/releases)　·　[完整使用说明](app/使用说明.txt)
@@ -68,3 +70,89 @@ Steam 把「正在玩什么」放在「游戏详情」这项隐私设置下。St
 核心逻辑见[隐私切换与恢复](src/Switch.cs)、[网页请求](app/Edge/bridge.js)、[连接重试](src/RetryBridge.cs)和[快捷键](src/Hotkeys.cs)。[WebView2 第三方许可](third-party/WebView2-LICENSE.txt)仅适用于微软组件。
 
 SteamBlue 是独立的第三方工具，与 Valve 无隶属关系。Steam 网页结构或接口变化可能影响使用。
+
+---
+
+## English
+
+[简体中文](#steamblue) · **English**
+
+SteamBlue is a Windows tray app that lets you stay **Online** and chat with Steam friends while hiding what you’re playing. Click once to hide your game activity and again to restore your previous settings.
+
+**[Download for Windows x64 (ZIP)](https://github.com/Ling-flame/SteamBlue/releases/latest/download/SteamBlue-Windows-x64.zip)** · [All releases and checksums](https://github.com/Ling-flame/SteamBlue/releases) · [Detailed guide in Chinese](app/使用说明.txt)
+
+> [!IMPORTANT]
+> **In mainland China, enable a proxy, Steam Community accelerator, or another tool that can reach Steam Community.** The Steam Store may load even when Steam Community is unreachable. Open [Steam privacy settings](https://steamcommunity.com/my/edit/settings) and check that you see the sign-in page or your privacy settings. Keep the connection active until you’ve restored your settings.
+>
+> A browser-only proxy extension may leave SteamBlue’s separate sign-in window offline. Make sure your network tool covers WebView2, or use the [optional Edge extension](#optional-edge-extension). SteamBlue leaves your system proxy settings unchanged.
+
+### Getting started
+
+1. Download **SteamBlue-Windows-x64.zip** and extract the entire folder. Keep the DLLs next to `SteamBlue.exe`. GitHub’s **Source code** archives are for building the app yourself.
+2. In Steam’s **Friends & Chat**, set your status to **Online**. Run `SteamBlue.exe` and look for the icon in the Windows system tray. Expand the hidden icons if needed.
+3. Click the icon or press **Ctrl + Alt + B**. On first use, sign in on Steam’s official page. You can scan the QR code with the Steam mobile app. Check the account and confirm the change.
+4. Wait for the icon to turn blue before starting a game. Click again or press the shortcut to restore your settings. To restore and quit in one step, right-click the icon and choose **恢复原设置并退出** (Restore and exit).
+
+The app’s menus are in Chinese. To test your connection without changing anything, right-click and select **登录并检查当前设置** (Sign in and check settings). Choose **设置快捷键** (Set shortcut) to change, reset, or disable the shortcut.
+
+| Tray icon | Meaning | What to do |
+| --- | --- | --- |
+| Gray | SteamBlue is off. | Click to turn it on. |
+| Purple | A request is in progress. | Wait or right-click to check retry progress. |
+| Blue | SteamBlue verified that Game details is Private. | Click to restore your previous settings. |
+| Orange | The last operation is unconfirmed. A local recovery record remains. | Reconnect, sign in to the original account, and click to restore. |
+
+### How it works
+
+Steam controls who can see what you’re playing through **Game details**. SteamBlue saves your current settings locally, sets Game details to **Private**, and checks the result with Steam. Turning it off restores the previous values. For example, **Friends Only** goes back to **Friends Only**. If Game details was already private, SteamBlue leaves it private.
+
+**This affects your whole library.** Other people also lose access to your game list, wishlist, achievements, and playtime while the switch is on. Steam keeps those records, so recent activity and playtime may become visible again after you restore your settings.
+
+Your own Steam client may still show you in-game. SteamBlue leaves Away, Invisible, and Offline statuses alone. Games with their own friends lists can still show your activity. The tray icon reflects the last setting SteamBlue verified, so it can differ from what a friend sees in real time.
+
+SteamBlue uses Steam Community’s web pages. It doesn’t inject code into games or modify the Steam client.
+
+### Sign-in and privacy
+
+SteamBlue has no developer-operated backend, analytics, or account sync service. It never uploads your account information, session, shortcuts, or recovery files to the developer, GitHub, or analytics providers. The app itself never reads or stores your Steam password in plain text.
+
+Steam’s official page handles sign-in. SteamBlue uses HTTPS to read and update privacy settings on Steam. These requests include your Steam ID, required session information, and privacy settings. Steam stores your account’s privacy settings on its servers. Your browser runtime and network tools have their own data policies.
+
+The standalone app keeps its local data in `%LOCALAPPDATA%\SteamBlue\`, separate from the program folder.
+
+| Local file or folder | Contents |
+| --- | --- |
+| `WebProfile\` | Dedicated WebView2 profile, including your Steam session |
+| `account.txt` | The Steam ID you confirmed |
+| `restore.json` | Steam ID and original Game details and playtime settings, deleted after a verified restore |
+| `hotkey.txt` | Your custom shortcut |
+
+Keep this folder, sign-in QR codes, cookies, and tokens out of GitHub issues. To uninstall, restore your settings and exit before deleting the program folder. Once you’re sure you no longer need the recovery record, you can delete the local data folder too.
+
+### Optional Edge extension
+
+The standalone app works without an extension. To reuse your existing Microsoft Edge sign-in, the extension runs a script on Steam Community’s settings page and passes the Steam ID, privacy values, and operation result to the tray app through a local messaging channel.
+
+1. Restore your settings and exit SteamBlue. Put the extracted folder in a permanent location and run `Register-Edge.cmd`.
+2. Open `edge://extensions/` in Edge, enable **Developer mode**, click **Load unpacked**, and select the `Edge` folder inside the extracted app.
+3. Sign in to Steam Community in that Edge profile. Click the extension icon to start the tray app. **ON** on the extension means the tray app is connected. Check the tray icon to see whether game activity is hidden.
+4. Restore and exit from the tray before closing Edge. To remove the integration, remove the extension in Edge and run `Unregister-Edge.cmd`.
+
+### Troubleshooting
+
+- **The app won’t start.** Use Windows 10 or 11 x64. Extract all files and check that you have [.NET Framework 4.8 or a later 4.x release](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) and the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). No developer tools are required. The executable is currently unsigned.
+- **The connection failed.** SteamBlue waits two seconds between attempts and retries up to five times after the initial failure. Right-click and select **停止后续重试** (Stop retries) to cancel further attempts. If the connection drops after a submission, SteamBlue reads back the settings to check the outcome without resubmitting the change.
+- **Activity is still hidden after a crash or power loss.** Reopen SteamBlue with the original account and restore your settings. You can also check [Steam privacy settings](https://steamcommunity.com/my/edit/settings) manually. Restore before shutting down and avoid editing the same setting on multiple devices at once.
+- **The shortcut is taken.** Choose another combination or click the tray icon. If Windows rejects a new shortcut, the previous one stays active.
+
+### Building from source
+
+Run `.\build.ps1 -Test` in PowerShell on Windows x64. The script uses the .NET Framework compiler included with Windows. On the first build, it downloads a pinned WebView2 SDK from NuGet and verifies its SHA-256 checksum. Tests use simulated Steam pages and temporary profiles, so you can run them without signing in. To test extension messaging, run `node tests/edge.js` with Node.js.
+
+The build produces `dist\SteamBlue-Windows-x64.zip` and a matching `.sha256` file. The ZIP includes only the program, dependencies, and documentation listed in the build script. To verify a download, run `Get-FileHash .\SteamBlue-Windows-x64.zip` and compare the result with the checksum on the release page.
+
+Explore the code for [privacy changes and recovery](src/Switch.cs), [web requests](app/Edge/bridge.js), [retries](src/RetryBridge.cs), and [shortcuts](src/Hotkeys.cs). The [WebView2 license](third-party/WebView2-LICENSE.txt) applies only to Microsoft components.
+
+SteamBlue is an independent third-party tool with no affiliation with Valve. Changes to Steam’s pages or interfaces may affect how it works.
+
+[Back to English](#english) · [简体中文](#steamblue)
